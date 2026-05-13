@@ -22,7 +22,9 @@
           <tr>
             <th>Scan</th>
             <th>Cible</th>
+            <th>Profil</th>
             <th>Statut</th>
+            <th>Progression</th>
           </tr>
         </thead>
         <tbody>
@@ -30,7 +32,9 @@
             <tr>
               <td><a href="/scans/{{ scan.scan_id }}">{{ scan.scan_id }}</a></td>
               <td>{{ scan.target }}</td>
+              <td>{{ scan.profile }}</td>
               <td><span class="status {{ scan.status }}">{{ scan.status }}</span></td>
+              <td>{{ scan.progress | default(0) }}%</td>
             </tr>
           {% endfor %}
         </tbody>
@@ -57,4 +61,3 @@
   </div>
 </section>
 {% endblock %}
-

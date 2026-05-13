@@ -4,44 +4,149 @@
 <section class="section-header">
   <div>
     <h1>{{ scan.scan_id }}</h1>
-    <p>Cible {{ scan.target }} avec profil {{ scan.profile }}</p>
+    <p>Cible <span id="scan-target">{{ scan.target }}</span> avec profil <span id="scan-profile">{{ scan.profile }}</span></p>
   </div>
-  <span class="status {{ scan.status }}">{{ scan.status }}</span>
+  <span id="scan-status" class="status {{ scan.status }}">{{ scan.status }}</span>
 </section>
 
-{% if scan.error %}
-  <section class="alert">{{ scan.error }}</section>
-{% endif %}
+<section id="scan-error" class="alert{% if not scan.error %} hidden{% endif %}">{{ scan.error }}</section>
+
+<section class="panel">
+  <div class="progress-header">
+    <h2>Progression</h2>
+    <span id="scan-progress-label">{{ scan.progress | default(0) }}%</span>
+  </div>
+  <div class="progress-track" aria-label="Progression du scan">
+    <div id="scan-progress-bar" class="progress-bar" style="width: {{ scan.progress | default(0) }}%"></div>
+  </div>
+</section>
 
 <section class="panel">
   <h2>Terminal contrôlé</h2>
-  <pre class="terminal">{% for line in scan.logs %}{{ line }}
+  <pre id="scan-terminal" class="terminal" aria-live="polite">{% for line in scan.logs %}{{ line }}
 {% endfor %}</pre>
 </section>
 
-{% if scan.findings %}
-  <section class="panel">
-    <h2>Findings</h2>
-    <div class="findings">
-      {% for finding in scan.findings %}
-        <article class="finding">
-          <div>
-            <h3>{{ finding.title }}</h3>
-            <p>{{ finding.description }}</p>
-          </div>
-          <span class="badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span>
-        </article>
-      {% endfor %}
-    </div>
-  </section>
-{% endif %}
+<section id="findings-panel" class="panel{% if not scan.findings %} hidden{% endif %}">
+  <h2>Findings</h2>
+  <div id="findings-list" class="findings">
+    {% for finding in scan.findings %}
+      <article class="finding">
+        <div>
+          <h3>{{ finding.title }}</h3>
+          <p>{{ finding.description }}</p>
+        </div>
+        <span class="badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span>
+      </article>
+    {% endfor %}
+  </div>
+</section>
 
 <section class="actions">
-  {% if scan.status == "completed" and scan.markdown_report %}
-    {% set report_name = scan.markdown_report.split('/')[-1] %}
-    <a class="button" href="/reports/{{ report_name }}">Voir le rapport</a>
-    <a class="button" href="/download/{{ report_name }}">Télécharger</a>
-  {% endif %}
+  {% set report_name = scan.markdown_report.split('/')[-1] if scan.markdown_report else "" %}
+  <a id="view-report" class="button{% if scan.status != "completed" or not report_name %} hidden{% endif %}" href="/reports/{{ report_name }}">Voir le rapport</a>
+  <a id="download-report" class="button{% if scan.status != "completed" or not report_name %} hidden{% endif %}" href="/download/{{ report_name }}">Télécharger Markdown</a>
   <a class="button" href="/scans/new">Nouveau scan</a>
 </section>
+
+<script>
+  const scanId = {{ scan.scan_id | tojson }};
+  const terminal = document.getElementById("scan-terminal");
+  const statusBadge = document.getElementById("scan-status");
+  const progressBar = document.getElementById("scan-progress-bar");
+  const progressLabel = document.getElementById("scan-progress-label");
+  const errorBox = document.getElementById("scan-error");
+  const findingsPanel = document.getElementById("findings-panel");
+  const findingsList = document.getElementById("findings-list");
+  const viewReport = document.getElementById("view-report");
+  const downloadReport = document.getElementById("download-report");
+  const target = document.getElementById("scan-target");
+  const profile = document.getElementById("scan-profile");
+
+  function setStatusClass(status) {
+    statusBadge.className = `status ${status}`;
+    statusBadge.textContent = status;
+  }
+
+  function renderFindings(findings) {
+    findingsList.replaceChildren();
+    findings.forEach((finding) => {
+      const article = document.createElement("article");
+      article.className = "finding";
+
+      const content = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = finding.title || "Finding";
+      const description = document.createElement("p");
+      description.textContent = finding.description || "";
+      content.append(title, description);
+
+      const severity = document.createElement("span");
+      const severityValue = finding.severity || "info";
+      severity.className = `badge severity-${severityValue.toLowerCase()}`;
+      severity.textContent = severityValue;
+
+      article.append(content, severity);
+      findingsList.append(article);
+    });
+    findingsPanel.classList.toggle("hidden", findings.length === 0);
+  }
+
+  function reportName(markdownReport) {
+    if (!markdownReport) {
+      return "";
+    }
+    return markdownReport.split("/").pop();
+  }
+
+  function renderStatus(data) {
+    const progress = Number(data.progress || 0);
+    target.textContent = data.target || "";
+    profile.textContent = data.profile || "";
+    setStatusClass(data.status || "unknown");
+    progressBar.style.width = `${progress}%`;
+    progressLabel.textContent = `${progress}%`;
+    terminal.textContent = (data.logs || []).join("\n") + ((data.logs || []).length ? "\n" : "");
+    terminal.scrollTop = terminal.scrollHeight;
+
+    if (data.error) {
+      errorBox.textContent = data.error;
+      errorBox.classList.remove("hidden");
+    } else {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    renderFindings(data.findings || []);
+    const name = reportName(data.markdown_report);
+    const isCompleted = data.status === "completed" && name;
+    viewReport.classList.toggle("hidden", !isCompleted);
+    downloadReport.classList.toggle("hidden", !isCompleted);
+    if (isCompleted) {
+      viewReport.href = `/reports/${name}`;
+      downloadReport.href = `/download/${name}`;
+    }
+    return data.status === "completed" || data.status === "failed" || data.status === "interrupted";
+  }
+
+  async function pollStatus() {
+    try {
+      const response = await fetch(`/api/scans/${scanId}/status`, {cache: "no-store"});
+      if (!response.ok) {
+        throw new Error("Statut indisponible");
+      }
+      const done = renderStatus(await response.json());
+      if (done) {
+        clearInterval(timer);
+      }
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.classList.remove("hidden");
+    }
+  }
+
+  terminal.scrollTop = terminal.scrollHeight;
+  const timer = setInterval(pollStatus, 1000);
+  pollStatus();
+</script>
 {% endblock %}

@@ -25,22 +25,29 @@ def test_dashboard_and_new_scan_pages_render() -> None:
 
 
 def test_create_scan_redirects_to_result(monkeypatch) -> None:
-    def fake_run_controlled_audit(target: str, profile: str = "safe") -> ScanResult:
+    submitted = []
+
+    def fake_create_scan_job(target: str, profile: str = "safe") -> ScanResult:
         assert target == "127.0.0.1"
         assert profile == "safe"
         return ScanResult(
             scan_id="scan_20260513_120000",
             target=target,
             profile=profile,
-            status="completed",
-            logs=[],
+            status="queued",
+            logs=["[INFO] Job créé"],
             xml_report="reports/scan_20260513_120000.xml",
             markdown_report="reports/scan_20260513_120000.md",
             json_report="reports/scan_20260513_120000.json",
             findings=[],
+            progress=0,
         )
 
-    monkeypatch.setattr("app.routes.scans.run_controlled_audit", fake_run_controlled_audit)
+    def fake_submit_scan_job(scan_id: str) -> None:
+        submitted.append(scan_id)
+
+    monkeypatch.setattr("app.routes.scans.create_scan_job", fake_create_scan_job)
+    monkeypatch.setattr("app.routes.scans.submit_scan_job", fake_submit_scan_job)
 
     response = client.post(
         "/scans",
@@ -50,6 +57,55 @@ def test_create_scan_redirects_to_result(monkeypatch) -> None:
 
     assert response.status_code == 303
     assert response.headers["location"] == "/scans/scan_20260513_120000"
+    assert submitted == ["scan_20260513_120000"]
+
+
+def test_scan_status_endpoint_returns_json(monkeypatch) -> None:
+    status = {
+        "scan_id": "scan_20260513_120000",
+        "target": "127.0.0.1",
+        "profile": "safe",
+        "status": "running",
+        "progress": 25,
+        "logs": ["[INFO] Job créé", "[INFO] Lancement du scan Nmap..."],
+        "findings": [],
+        "xml_report": "reports/scan_20260513_120000.xml",
+        "markdown_report": "reports/scan_20260513_120000.md",
+        "json_report": "reports/scan_20260513_120000.json",
+        "error": "",
+    }
+    monkeypatch.setattr("app.routes.scans.load_scan_status", lambda scan_id: status)
+
+    response = client.get("/api/scans/scan_20260513_120000/status")
+
+    assert response.status_code == 200
+    assert response.json()["progress"] == 25
+    assert response.json()["logs"][0] == "[INFO] Job créé"
+
+
+def test_scan_result_terminal_is_log_display_not_command_field(monkeypatch) -> None:
+    status = {
+        "scan_id": "scan_20260513_120000",
+        "target": "127.0.0.1",
+        "profile": "safe",
+        "status": "running",
+        "progress": 25,
+        "logs": ["[INFO] Job créé", "[INFO] Lancement du scan Nmap..."],
+        "findings": [],
+        "xml_report": "reports/scan_20260513_120000.xml",
+        "markdown_report": "reports/scan_20260513_120000.md",
+        "json_report": "reports/scan_20260513_120000.json",
+        "error": "",
+    }
+    monkeypatch.setattr("app.routes.scans.load_scan_status", lambda scan_id: status)
+
+    response = client.get("/scans/scan_20260513_120000")
+
+    assert response.status_code == 200
+    assert 'id="scan-terminal"' in response.text
+    assert "[INFO] Job créé" in response.text
+    assert 'name="command"' not in response.text
+    assert "<textarea" not in response.text
 
 
 def test_reports_page_and_sample_report_render() -> None:

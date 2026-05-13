@@ -85,8 +85,11 @@ Depuis le GUI:
 2. saisir `127.0.0.1`;
 3. garder le profil `safe`;
 4. lancer la routine;
-5. consulter le terminal controle;
-6. ouvrir le rapport genere.
+5. etre redirige vers `/scans/{scan_id}`;
+6. suivre la barre de progression et le terminal controle;
+7. ouvrir ou telecharger le rapport genere quand le statut est `completed`.
+
+Le lancement est asynchrone: `POST /scans` cree d'abord `reports/scan_YYYYMMDD_HHMMSS.json`, puis le scan est execute en arriere-plan. La page de suivi interroge `/api/scans/{scan_id}/status` toutes les secondes. Si l'utilisateur change de page puis revient sur `/scans/{scan_id}`, l'etat, les logs, les findings et les liens de rapport sont repris depuis le fichier JSON.
 
 ## Test machine distante autorisee
 

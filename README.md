@@ -95,7 +95,7 @@ Le rapport d'exemple est disponible dans `reports/sample.md`.
 
 ## Usage GUI
 
-L'interface web locale ajoute un dashboard, un formulaire de scan controle, un terminal controle et une consultation des rapports Markdown. Elle ne fournit pas de shell: le bloc terminal affiche uniquement les etapes internes de la routine autorisee.
+L'interface web locale ajoute un dashboard, un formulaire de scan controle, un suivi asynchrone par `scan_id`, un terminal controle et une consultation des rapports Markdown. Elle ne fournit pas de shell: le bloc terminal affiche uniquement les etapes internes de la routine autorisee.
 
 ```bash
 make PYTHON=.venv/bin/python run
@@ -111,6 +111,8 @@ Ouvrir ensuite `http://127.0.0.1:8000`. Le healthcheck est disponible sur `http:
 
 Les scans doivent rester limites aux cibles possedees ou explicitement autorisees. Le formulaire accepte notamment `127.0.0.1`, `localhost`, les IPv4 privees et les hostnames simples. Le profil `safe` est selectionne par defaut.
 
+Depuis `/scans/new`, le bouton de lancement cree immediatement un job et redirige vers `/scans/{scan_id}`. Cette page lit `reports/scan_YYYYMMDD_HHMMSS.json`, affiche une barre de progression, met a jour le terminal par polling JavaScript et conserve les logs si l'utilisateur change de page puis revient. Le dashboard `/` liste les scans recents avec leur cible, profil, statut et progression.
+
 ## Tests sur 127.0.0.1 et machine distante autorisee
 
 Test local recommande:
@@ -124,7 +126,7 @@ Cette commande lance un scan `safe` de `127.0.0.1` et genere:
 - `reports/local.xml`;
 - `reports/local.md`.
 
-Depuis le GUI, saisir `127.0.0.1`, garder le profil `safe`, puis lancer la routine. Les rapports generes suivent le format:
+Depuis le GUI, saisir `127.0.0.1`, garder le profil `safe`, puis lancer la routine. La redirection vers `/scans/{scan_id}` est immediate, puis les etapes de validation, Nmap, parsing XML, classification et generation du rapport apparaissent dans le terminal controle. Les rapports generes suivent le format:
 
 - `reports/scan_YYYYMMDD_HHMMSS.xml`;
 - `reports/scan_YYYYMMDD_HHMMSS.json`;
@@ -238,7 +240,7 @@ Les recommandations sont inspirees de bonnes pratiques ANSSI/CIS, sans pretendre
 - Faux positifs et faux negatifs possibles.
 - Interface prevue pour un usage local ou lab.
 - Pas d'authentification dans cette version.
-- `POST /scans` est synchrone.
+- Les jobs asynchrones sont executes dans le processus FastAPI local; un redemarrage pendant un scan peut interrompre le worker, mais le dernier statut JSON reste lisible.
 - L'interface web refuse les IPv4 publiques.
 - L'outil ne remplace pas un audit complet.
 
