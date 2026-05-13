@@ -27,7 +27,7 @@ Les regles de severite restent simples. Ce choix facilite la discussion en entre
 ## Evolutions possibles
 
 - Ajouter un fichier de configuration de scope autorise.
-- Produire un export JSON en plus du Markdown.
+- Enrichir l'export JSON avec un format detaille des findings.
 - Ajouter une matrice de risques combinant exposition, service et criticite actif.
 - Integrer une comparaison entre deux scans pour suivre la remediation.
 - Publier les rapports en artefacts de CI sans lancer de scan en CI.

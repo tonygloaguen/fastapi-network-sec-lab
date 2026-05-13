@@ -1,76 +1,103 @@
 # Methodology
 
-## 1. Scope confirmation
+## 1. Confirmation du perimetre
 
-Before running the tool, confirm that the target belongs to an authorized scope:
+Avant tout scan, l'operateur confirme que la cible appartient a un perimetre autorise:
 
-- personal lab network;
-- local virtual machines;
-- training environment;
-- professional asset with explicit written approval.
+- machine locale;
+- VM de laboratoire;
+- reseau personnel;
+- environnement de formation;
+- actif professionnel avec autorisation explicite.
 
-The target is provided manually through `--target`. The project does not include target discovery outside the provided scope.
+Le projet ne fait pas de decouverte de cibles. La cible est fournie manuellement.
 
-## 2. Controlled collection
+## 2. Collecte controlee
 
-The CLI launches Nmap through fixed profiles:
+Le CLI lance Nmap avec des profils fixes:
 
-| Profile | Purpose | Risk posture |
+| Profil | Objectif | Posture |
 | --- | --- | --- |
-| `safe` | Light service/version inventory | Default and conservative |
-| `default` | Standard service/version inventory | Still non-aggressive |
-| `vuln` | Defensive NSE vulnerability checks | Requires stronger authorization |
+| `safe` | Inventaire leger service/version | Defaut prudent |
+| `default` | Inventaire standard avec scripts par defaut | Toujours non agressif |
+| `vuln` | Verification defensive via scripts NSE `vuln` | Autorisation renforcee requise |
 
-The XML output is the evidence source. It can be archived and re-parsed without scanning again.
+Le XML Nmap est la source de preuve. Il peut etre conserve et reparse sans relancer de scan.
 
-## 3. Secure parsing
+## 3. Validation applicative
 
-`scanner/parser.py` uses `defusedxml.ElementTree` instead of the standard XML parser. The parser extracts:
+Dans le GUI, la cible est filtree avant execution:
 
-- host addresses and hostnames;
-- open ports only;
-- protocol, service, product and version;
-- NSE script identifiers and outputs.
+- `localhost` accepte;
+- IPv4 loopback acceptee;
+- IPv4 privee acceptee;
+- hostname simple accepte;
+- IPv4 publique refusee;
+- caracteres de shell refuses.
 
-Closed ports are ignored in the findings to keep the report focused.
+Cette validation reduit les erreurs d'usage. Elle ne remplace pas l'autorisation humaine.
 
-## 4. Severity model
+## 4. Parsing securise
 
-The project uses transparent rules rather than opaque scoring:
+`scanner/parser.py` utilise `defusedxml.ElementTree`.
 
-- `Critical`: NSE output contains vulnerability-oriented terms such as CVE or exploit.
-- `High`: clear-text administration or remote administration exposure, such as Telnet, RDP or VNC.
-- `Medium`: sensitive services that often require restriction, such as FTP or SMB.
-- `Low`: clear-text web or review-needed services such as HTTP or SMTP.
-- `Info`: open service inventory with no stronger rule matched.
+Le parser extrait:
 
-These rules are intentionally simple. They support discussion and can be replaced later by CVSS, asset criticality or CMDB context.
+- adresses et hostnames;
+- ports ouverts uniquement;
+- protocole, service, produit et version;
+- sorties de scripts NSE.
 
-## 5. Reporting
+Les ports fermes sont ignores pour garder un rapport lisible.
 
-The Markdown report contains:
+## 5. Classification
 
-- an executive summary;
-- a severity overview table;
-- detailed findings;
-- practical recommendations;
-- a scope and ethics notice.
+Le projet utilise des regles transparentes:
 
-Recommendations are inspired by common ANSSI hygiene principles and CIS hardening themes: least exposure, patching, segmentation, secure administration, monitoring and inventory.
+- `Critical`: sortie NSE contenant des indicateurs de vulnerabilite;
+- `High`: administration distante ou service tres sensible expose;
+- `Medium`: services a restreindre comme FTP ou SMB;
+- `Low`: services en clair ou a revoir comme HTTP;
+- `Info`: service ouvert sans regle plus forte.
 
-## 6. Validation applicative
+Le scoring est volontairement simple. Il sert a expliquer une priorisation, pas a remplacer un CVSS contextualise.
 
-The repository includes unit tests for parsing and report generation. CI runs the Makefile targets `make lint`, `make security` and `make test`; it does not launch Nmap and therefore does not scan external targets.
+## 6. Reporting
 
-## 7. DevSecOps pipeline
+Le rapport Markdown contient:
 
-Phase 3 adds a small DevSecOps chain focused on demonstrable controls:
+- un resume executif;
+- une vue par criticite;
+- les findings detailles;
+- des recommandations pratiques;
+- un rappel de perimetre.
 
-- Ruff for Python code quality;
-- Pytest for parser, report, severity and FastAPI tests;
-- Bandit for Python static security analysis;
-- Gitleaks for secret detection;
-- Trivy for filesystem vulnerability scanning with `CRITICAL,HIGH` blocking;
-- Syft for SBOM generation.
+Les recommandations sont inspirees de bonnes pratiques ANSSI/CIS: moindre exposition, mises a jour, segmentation, administration securisee, journalisation et inventaire.
 
-The GitHub Actions workflows run on `ubuntu-24.04` with Python 3.12 where Python execution is required. They do not install or run Nmap, do not scan network targets and do not require custom GitHub secrets.
+Le projet ne pretend pas etre conforme ANSSI ou CIS.
+
+## 7. Verification DevSecOps
+
+La chaine DevSecOps verifie le projet sans scanner de cible reseau:
+
+- Ruff pour la qualite Python;
+- Pytest pour les tests unitaires et FastAPI;
+- Bandit pour l'analyse statique Python;
+- Gitleaks pour la detection de secrets;
+- Trivy pour le scan filesystem;
+- Syft pour le SBOM.
+
+Les workflows GitHub Actions ne lancent pas Nmap.
+
+## 8. Demonstration
+
+La demonstration recommandee commence par `127.0.0.1`.
+
+Pour une machine distante, utiliser uniquement une cible documentee et autorisee. Garder le profil `safe` sauf autorisation explicite pour un profil plus fort.
+
+Pendant la demonstration, expliquer que:
+
+- le terminal integre du GUI n'est pas un shell;
+- la CI ne lance pas Nmap;
+- le scoring est volontairement simple;
+- le rapport aide au durcissement et ne prouve pas une exploitation.

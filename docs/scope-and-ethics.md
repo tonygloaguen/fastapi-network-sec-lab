@@ -1,36 +1,67 @@
 # Scope and Ethics
 
-This project is for defensive security work only.
+## Usage defensif uniquement
 
-## Authorized targets only
+`network-sec-lab` est un projet de formation et de laboratoire defensif.
 
-Run scans only against:
+Il sert a:
 
-- your own local network;
-- a dedicated lab VM;
-- a training environment;
-- a system or network with explicit authorization.
+- inventorier des services ouverts;
+- produire un rapport de durcissement;
+- expliquer une demarche DevSecOps;
+- preparer une demonstration technique.
 
-Do not use this project against public IP ranges, third-party networks, employer assets or student platforms unless the scope is documented and approved.
+## Cibles autorisees uniquement
 
-## What the project does
+Les scans doivent viser uniquement:
 
-- Runs controlled Nmap scans with fixed profiles.
-- Parses XML output locally.
-- Classifies exposed services with simple defensive rules.
-- Generates a remediation-oriented Markdown report.
+- `127.0.0.1`;
+- une machine du reseau local personnel;
+- une VM de lab;
+- un environnement de formation;
+- une machine distante explicitement autorisee.
 
-## What the project does not do
+L'autorisation doit etre claire avant le scan.
 
-- No credential storage.
-- No password guessing.
-- No exploitation.
-- No persistence.
-- No evasion.
-- No aggressive scan profile by default.
+## Reseau local et lab personnel
 
-## Operator responsibilities
+Le cas d'usage principal est le reseau local ou le lab personnel.
 
-The operator must confirm scope, timing and permission before scanning. The generated report is a decision-support document, not proof of compromise or exploitability.
+Exemples:
 
-For professional use, keep evidence of authorization, scan dates, target ranges, profiles used and report recipients.
+- poste local;
+- VM Linux;
+- serveur de test;
+- machine vulnerable de formation;
+- machine interne autorisee.
+
+## Interdictions
+
+Ne pas utiliser ce projet pour:
+
+- scanner Internet sans autorisation;
+- scanner un tiers;
+- exploiter une vulnerabilite;
+- contourner un controle;
+- collecter des identifiants;
+- faire du bruteforce;
+- dissimuler une activite;
+- maintenir un acces.
+
+## Interface web
+
+L'interface web ne fournit pas de shell.
+
+Le terminal integre affiche uniquement des logs controles. Il n'accepte aucune commande libre.
+
+## Responsabilite operateur
+
+L'operateur doit conserver:
+
+- la cible;
+- la date du scan;
+- le profil utilise;
+- la preuve d'autorisation;
+- les destinataires du rapport.
+
+Le rapport aide a prioriser le durcissement. Il ne prouve pas une compromission.
