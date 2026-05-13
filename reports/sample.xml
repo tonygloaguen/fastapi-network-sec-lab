@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sV --version-light -T2 -oX reports/sample.xml 192.0.2.0/24" startstr="Tue May 12 07:40:00 2026">
+  <host>
+    <status state="up" reason="syn-ack"/>
+    <address addr="192.0.2.10" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="lab-web.local" type="user"/>
+    </hostnames>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open" reason="syn-ack"/>
+        <service name="ssh" product="OpenSSH" version="9.6p1"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack"/>
+        <service name="http" product="nginx" version="1.24.0"/>
+        <script id="http-title" output="Internal training portal"/>
+      </port>
+      <port protocol="tcp" portid="25">
+        <state state="closed" reason="reset"/>
+        <service name="smtp"/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="up" reason="syn-ack"/>
+    <address addr="192.0.2.20" addrtype="ipv4"/>
+    <hostnames/>
+    <ports>
+      <port protocol="tcp" portid="23">
+        <state state="open" reason="syn-ack"/>
+        <service name="telnet" product="BusyBox telnetd"/>
+      </port>
+    </ports>
+  </host>
+</nmaprun>

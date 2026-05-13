@@ -1,0 +1,44 @@
+{
+  "scan_id": "scan_20260513_090305",
+  "target": "127.0.0.1",
+  "profile": "safe",
+  "status": "completed",
+  "logs": [
+    "[INFO] Validation de la cible...",
+    "[OK] Cible autorisée : 127.0.0.1",
+    "[INFO] Profil sélectionné : safe",
+    "[INFO] Lancement du scan Nmap...",
+    "[OK] Scan terminé",
+    "[INFO] Parsing XML...",
+    "[OK] Services extraits : 2",
+    "[INFO] Classification des findings...",
+    "[OK] Findings classifiés : 2",
+    "[OK] Rapport généré : reports/scan_20260513_090305.md"
+  ],
+  "xml_report": "reports/scan_20260513_090305.xml",
+  "markdown_report": "reports/scan_20260513_090305.md",
+  "json_report": "reports/scan_20260513_090305.json",
+  "error": "",
+  "findings": [
+    {
+      "host": "127.0.0.1",
+      "port": 631,
+      "protocol": "tcp",
+      "service": "ipp",
+      "severity": "Info",
+      "title": "IPP open on 631/tcp",
+      "description": "Open service discovered during authorized inventory.",
+      "recommendation": "Confirm business need, restrict exposure with firewall rules, patch regularly, and monitor access."
+    },
+    {
+      "host": "127.0.0.1",
+      "port": 8000,
+      "protocol": "tcp",
+      "service": "http-alt",
+      "severity": "Info",
+      "title": "HTTP-ALT open on 8000/tcp",
+      "description": "Open service discovered during authorized inventory.",
+      "recommendation": "Confirm business need, restrict exposure with firewall rules, patch regularly, and monitor access."
+    }
+  ]
+}

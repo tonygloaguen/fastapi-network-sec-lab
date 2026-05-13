@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Résultat {{ scan.scan_id }} - network-sec-lab{% endblock %}
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>{{ scan.scan_id }}</h1>
+    <p>Cible {{ scan.target }} avec profil {{ scan.profile }}</p>
+  </div>
+  <span class="status {{ scan.status }}">{{ scan.status }}</span>
+</section>
+
+{% if scan.error %}
+  <section class="alert">{{ scan.error }}</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Terminal contrôlé</h2>
+  <pre class="terminal">{% for line in scan.logs %}{{ line }}
+{% endfor %}</pre>
+</section>
+
+{% if scan.findings %}
+  <section class="panel">
+    <h2>Findings</h2>
+    <div class="findings">
+      {% for finding in scan.findings %}
+        <article class="finding">
+          <div>
+            <h3>{{ finding.title }}</h3>
+            <p>{{ finding.description }}</p>
+          </div>
+          <span class="badge severity-{{ finding.severity|lower }}">{{ finding.severity }}</span>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section class="actions">
+  {% if scan.status == "completed" and scan.markdown_report %}
+    {% set report_name = scan.markdown_report.split('/')[-1] %}
+    <a class="button" href="/reports/{{ report_name }}">Voir le rapport</a>
+    <a class="button" href="/download/{{ report_name }}">Télécharger</a>
+  {% endif %}
+  <a class="button" href="/scans/new">Nouveau scan</a>
+</section>
+{% endblock %}

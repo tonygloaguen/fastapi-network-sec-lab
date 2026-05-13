@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Nouveau scan - network-sec-lab{% endblock %}
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Nouveau scan</h1>
+    <p>Routine contrôlée : validation cible, Nmap, parsing XML, classification, génération du rapport.</p>
+  </div>
+</section>
+
+<section class="notice">
+  Le profil <strong>safe</strong> est recommandé par défaut. Ne saisissez qu'une cible autorisée : localhost, 127.0.0.1, IPv4 privée ou hostname simple.
+</section>
+
+<form class="form" action="/scans" method="post">
+  <label for="target">Cible autorisée</label>
+  <input id="target" name="target" type="text" placeholder="127.0.0.1" required>
+
+  <label for="profile">Profil</label>
+  <select id="profile" name="profile">
+    {% for profile in profiles %}
+      <option value="{{ profile }}" {% if profile == default_profile %}selected{% endif %}>{{ profile }}</option>
+    {% endfor %}
+  </select>
+
+  <button class="button primary" type="submit">Lancer la routine</button>
+</form>
+{% endblock %}
+

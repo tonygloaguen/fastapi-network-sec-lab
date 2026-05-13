@@ -1,0 +1,13 @@
+title = "network-sec-lab gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore generated local audit outputs and Python cache files."
+paths = [
+  '''(^|/)__pycache__/''',
+  '''^reports/scan_[0-9_]+\.(xml|md|json)$''',
+  '''^reports/local\.(xml|md|json)$''',
+  '''^sbom\.spdx\.json$''',
+]

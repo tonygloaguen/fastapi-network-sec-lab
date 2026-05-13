@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Rapports - network-sec-lab{% endblock %}
+{% block content %}
+<section class="section-header">
+  <div>
+    <h1>Rapports</h1>
+    <p>Consultation des rapports Markdown générés localement.</p>
+  </div>
+</section>
+
+<section class="grid reports-layout">
+  <aside class="panel">
+    <h2>Rapports</h2>
+    {% if reports %}
+      <ul class="list">
+        {% for report in reports %}
+          <li class="{% if report.name == selected %}selected{% endif %}">
+            <a href="/reports/{{ report.name }}">{{ report.name }}</a>
+            <span class="muted">{{ report.modified }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucun rapport Markdown disponible.</p>
+    {% endif %}
+  </aside>
+
+  <article class="panel report-view">
+    {% if selected %}
+      <div class="report-actions">
+        <h2>{{ selected }}</h2>
+        <a class="button" href="/download/{{ selected }}">Télécharger</a>
+      </div>
+      <div class="markdown-body">{{ report_html | safe }}</div>
+    {% else %}
+      <h2>Sélection</h2>
+      <p class="muted">Sélectionnez un rapport pour le consulter.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
+
